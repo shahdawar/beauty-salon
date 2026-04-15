@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marina Salon | Luxury Beauty Salon</title>
+  <meta name="description"
+    content="Marina Salon offers luxury beauty salon experiences at home and in-studio with expert facial, makeup, hair, and spa services." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: "#f8e9e8",
+            champagne: "#f7f2eb",
+            sand: "#e9dac8",
+            gold: "#c7a66a",
+            rosewood: "#7f5b5d",
+            ink: "#2f2724"
+          },
+          fontFamily: {
+            display: ["Cormorant Garamond", "serif"],
+            body: ["Manrope", "sans-serif"]
+          },
+          boxShadow: {
+            luxe: "0 18px 60px rgba(92, 63, 43, 0.14)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(248, 233, 232, 0.95), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(233, 218, 200, 0.78), transparent 28%),
+        linear-gradient(180deg, #fffaf8 0%, #fff 100%);
+      color: #2f2724;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .gold-ring {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gold-ring::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(199, 166, 106, 0.85), rgba(255, 255, 255, 0.35));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .hero-overlay {
+      background:
+        linear-gradient(180deg, rgba(47, 39, 36, 0.28), rgba(47, 39, 36, 0.65)),
+        linear-gradient(90deg, rgba(255, 246, 242, 0.18), rgba(255, 246, 242, 0));
+    }
+
+    .section-reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .section-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1rem;
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-track {
+      transition: transform 0.6s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 1px;
+      background: #c7a66a;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .masonry-grid {
+        column-count: 2;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .masonry-grid {
+        column-count: 3;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-body selection:bg-blush selection:text-ink">
+  <header id="top" class="fixed inset-x-0 top-0 z-50">
+    <nav
+      class="mx-auto mt-3 w-[calc(100%-1rem)] max-w-7xl rounded-full border border-white/40 bg-white/60 px-4 py-3 shadow-luxe backdrop-blur-xl md:mt-5 md:px-6">
+      <div class="flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-3">
+          <span
+            class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-blush to-champagne font-display text-2xl font-bold text-gold shadow-md">M</span>
+          <div>
+            <p class="font-display text-2xl font-semibold leading-none text-ink">Marina Salon</p>
+            <p class="text-[11px] uppercase tracking-[0.35em] text-rosewood/80">Luxury Beauty</p>
+          </div>
+        </a>
+        <button id="menuButton"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-rosewood/15 bg-white/70 text-ink md:hidden"
+          aria-label="Toggle navigation" aria-expanded="false">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <div class="hidden items-center gap-6 md:flex">
+          <a class="nav-link text-sm text-ink/80" href="#about">About</a>
+          <a class="nav-link text-sm text-ink/80" href="#services">Services</a>
+          <a class="nav-link text-sm text-ink/80" href="#gallery">Gallery</a>
+          <a class="nav-link text-sm text-ink/80" href="#products">Products</a>
+          <a class="nav-link text-sm text-ink/80" href="#testimonials">Reviews</a>
+          <a href="#booking"
+            class="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-gold hover:text-ink">Book
+            Appointment</a>
+        </div>
+      </div>
+      <div id="mobileMenu" class="hidden pt-4 md:hidden">
+        <div class="glass rounded-3xl p-4">
+          <div class="flex flex-col gap-2">
+            <a class="rounded-2xl px-4 py-3 text-sm text-ink/85 hover:bg-white/70" href="#about">About</a>
+            <a class="rounded-2xl px-4 py-3 text-sm text-ink/85 hover:bg-white/70" href="#services">Services</a>
+            <a class="rounded-2xl px-4 py-3 text-sm text-ink/85 hover:bg-white/70" href="#gallery">Gallery</a>
+            <a class="rounded-2xl px-4 py-3 text-sm text-ink/85 hover:bg-white/70" href="#products">Products</a>
+            <a class="rounded-2xl px-4 py-3 text-sm text-ink/85 hover:bg-white/70" href="#testimonials">Reviews</a>
+            <a class="rounded-2xl bg-ink px-4 py-3 text-center text-sm font-semibold text-white" href="#booking">Book
+              Appointment</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="relative flex min-h-screen items-center overflow-hidden"
+      style="background-image: url('herosection.jpg'); background-size: cover; background-position: center;">
+      <div class="hero-overlay absolute inset-0"></div>
+      <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#fffaf8] to-transparent"></div>
+      <div class="relative mx-auto flex w-full max-w-7xl px-4 pb-20 pt-36 sm:px-6 lg:px-8">
+        <div class="max-w-3xl section-reveal is-visible">
+          <div
+            class="gold-ring glass inline-flex rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.35em] text-white/90">
+            Trusted Luxury Salon Experience</div>
+          <h1 class="mt-6 font-display text-5xl leading-[0.95] text-white drop-shadow-md sm:text-6xl lg:text-7xl">Luxury
+            Beauty Salon at Your Home &amp; Studio</h1>
+          <p class="mt-5 max-w-2xl text-base leading-7 text-white/85 sm:text-lg">Professional Facial, Makeup, Hair &amp;
+            Spa Services</p>
+          <p class="mt-6 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">Marina Salon blends spa-grade care,
+            expert beauticians, and serene design for a premium beauty experience that feels indulgent from the first
+            click to the final glow.</p>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="#booking"
+              class="rounded-full bg-white px-7 py-4 text-center text-sm font-semibold text-ink shadow-luxe transition hover:-translate-y-0.5 hover:bg-blush">Book
+              Appointment</a>
+            <a href="#services"
+              class="rounded-full border border-white/45 bg-white/10 px-7 py-4 text-center text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">Explore
+              Services</a>
+          </div>
+          <div class="mt-10 grid max-w-2xl grid-cols-2 gap-4 sm:grid-cols-3">
+            <div class="glass rounded-3xl p-4 text-white shadow-luxe">
+              <p class="font-display text-3xl font-semibold">10+</p>
+              <p class="mt-1 text-xs uppercase tracking-[0.25em] text-white/75">Signature Services</p>
+            </div>
+            <div class="glass rounded-3xl p-4 text-white shadow-luxe">
+              <p class="font-display text-3xl font-semibold">4.9/5</p>
+              <p class="mt-1 text-xs uppercase tracking-[0.25em] text-white/75">Client Satisfaction</p>
+            </div>
+            <div class="glass col-span-2 rounded-3xl p-4 text-white shadow-luxe sm:col-span-1">
+              <p class="font-display text-3xl font-semibold">Same Day</p>
+              <p class="mt-1 text-xs uppercase tracking-[0.25em] text-white/75">Home & Studio Booking</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section-reveal mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div>
+          <span
+            class="rounded-full bg-blush px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-rosewood">About
+            Marina</span>
+          <h2 class="mt-5 font-display text-4xl leading-tight text-ink sm:text-5xl">A refined beauty destination built
+            on comfort, hygiene, and expert care.</h2>
+          <p class="mt-5 max-w-2xl text-base leading-8 text-ink/70">Every appointment is designed to feel calm,
+            polished, and trustworthy. From sterilized tools and premium skincare to highly trained beauticians and
+            tailored consultations, Marina Salon brings a luxury ritual into every service.</p>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="gold-ring rounded-[28px] bg-white p-5 shadow-luxe">
+              <h3 class="font-display text-2xl text-ink">Hygiene First</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Sanitized equipment, fresh linens, and carefully maintained
+                workstations for peace of mind.</p>
+            </div>
+            <div class="gold-ring rounded-[28px] bg-white p-5 shadow-luxe">
+              <h3 class="font-display text-2xl text-ink">Luxury Feel</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Soft lighting, elegant finishes, and elevated care inspired
+                by premium spa experiences.</p>
+            </div>
+            <div class="gold-ring rounded-[28px] bg-white p-5 shadow-luxe">
+              <h3 class="font-display text-2xl text-ink">Expert Beauticians</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Specialists in bridal glam, skin treatments, hair artistry,
+                and calming wellness rituals.</p>
+            </div>
+            <div class="gold-ring rounded-[28px] bg-white p-5 shadow-luxe">
+              <h3 class="font-display text-2xl text-ink">Flexible Booking</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Reserve an indulgent session at home or visit the studio for
+                a complete salon escape.</p>
+            </div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="absolute -left-4 top-10 hidden h-36 w-36 rounded-full bg-blush/70 blur-3xl lg:block"></div>
+          <div class="gold-ring overflow-hidden rounded-[34px] bg-white p-3 shadow-luxe">
+            <img
+              src="lucid-origin_A_modern_beauty_salon_interior_with_a_calm_and_luxurious_atmosphere._Several_you-0.jpg"
+              alt="Spa lounge with clients relaxing during facial treatments"
+              class="h-[460px] w-full rounded-[26px] object-cover" />
+          </div>
+          <div
+            class="glass absolute -bottom-6 left-4 right-4 rounded-[28px] p-5 shadow-luxe sm:left-auto sm:right-6 sm:w-72">
+            <p class="text-[11px] uppercase tracking-[0.35em] text-rosewood">Premium Promise</p>
+            <p class="mt-3 font-display text-3xl text-ink">Beauty, wellness, and sophistication in one seamless
+              experience.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="section-reveal bg-white/60 py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <span
+              class="rounded-full bg-champagne px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-rosewood">Signature
+              Services</span>
+            <h2 class="mt-5 font-display text-4xl text-ink sm:text-5xl">Tailored rituals for glow, confidence, and
+              complete relaxation.</h2>
+          </div>
+          <p class="max-w-xl text-sm leading-7 text-ink/70 sm:text-right">Thoughtfully curated treatments delivered with
+            a premium finish, whether you need an everyday refresh or a special-occasion transformation.</p>
+        </div>
+        <div class="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img
+                src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_with_a_clean_and_elegant_layout._-0.jpg"
+                alt="Facial treatment" class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Facial Treatment</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Hydrating, brightening, and rejuvenating skin therapies for
+                a calm and radiant finish.</p>
+            </div>
+          </article>
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img
+                src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_showcasing_professional_salon_too-0.jpg"
+                alt="Bridal makeup and luxury salon products"
+                class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" /></div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Bridal Makeup</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Soft-glam to statement bridal artistry with premium products
+                and camera-ready detailing.</p>
+            </div>
+          </article>
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img
+                src="lucid-origin_A_wide-angle_modern_beauty_salon_interior_captured_as_a_premium_website_hero_ban-0 (1).jpg"
+                alt="Hair styling area"
+                class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" /></div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Hair Styling</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Elegant cuts, sleek blowouts, curls, updos, and occasion
+                styling crafted with precision.</p>
+            </div>
+          </article>
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img
+                src="lucid-origin_A_modern_beauty_salon_interior_with_a_calm_and_luxurious_atmosphere._Several_you-0.jpg"
+                alt="Massage and spa comfort"
+                class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" /></div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Massage &amp; Spa</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Relaxation-focused rituals with soothing ambiance,
+                restorative touch, and wellness-centered care.</p>
+            </div>
+          </article>
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img src="herosection.jpg" alt="Luxury manicure and grooming environment"
+                class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" /></div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Nail &amp; Grooming</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Clean, polished hand and foot care with a detail-oriented
+                approach to beauty maintenance.</p>
+            </div>
+          </article>
+          <article
+            class="group overflow-hidden rounded-[30px] bg-white shadow-luxe transition duration-300 hover:-translate-y-2">
+            <div class="overflow-hidden"><img
+                src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_showcasing_professional_salon_too-0.jpg"
+                alt="Makeup products and beauty tools"
+                class="h-64 w-full object-cover transition duration-500 group-hover:scale-110" /></div>
+            <div class="p-6">
+              <h3 class="font-display text-3xl text-ink">Party Glam</h3>
+              <p class="mt-3 text-sm leading-7 text-ink/70">Refined makeup and hair looks for events, shoots,
+                celebrations, and unforgettable evenings.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section-reveal mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <span
+            class="rounded-full bg-blush px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-rosewood">Interior
+            Showcase</span>
+          <h2 class="mt-5 font-display text-4xl text-ink sm:text-5xl">A visual tour of calm treatment spaces and
+            luminous salon interiors.</h2>
+        </div>
+        <p class="max-w-lg text-sm leading-7 text-ink/70">Spacious layouts, warm lighting, and elegant styling details
+          create an atmosphere that feels exclusive yet welcoming.</p>
+      </div>
+      <div class="masonry-grid mt-12">
+        <figure class="masonry-item group overflow-hidden rounded-[30px] shadow-luxe"><img src="herosection.jpg"
+            alt="Main salon interior" class="w-full object-cover transition duration-500 group-hover:scale-105" />
+        </figure>
+        <figure class="masonry-item group overflow-hidden rounded-[30px] shadow-luxe"><img
+            src="lucid-origin_A_modern_beauty_salon_interior_with_a_calm_and_luxurious_atmosphere._Several_you-0.jpg"
+            alt="Relaxing facial lounge" class="w-full object-cover transition duration-500 group-hover:scale-105" />
+        </figure>
+        <figure class="masonry-item group overflow-hidden rounded-[30px] shadow-luxe"><img
+            src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_showcasing_professional_salon_too-0.jpg"
+            alt="Beauty inventory setup" class="w-full object-cover transition duration-500 group-hover:scale-105" />
+        </figure>
+        <figure class="masonry-item group overflow-hidden rounded-[30px] shadow-luxe"><img
+            src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_with_a_clean_and_elegant_layout._-0.jpg"
+            alt="Facial treatment room" class="w-full object-cover transition duration-500 group-hover:scale-105" />
+        </figure>
+        <figure class="masonry-item group overflow-hidden rounded-[30px] shadow-luxe"><img
+            src="lucid-origin_A_wide-angle_modern_beauty_salon_interior_captured_as_a_premium_website_hero_ban-0 (1).jpg"
+            alt="Premium salon hero interior"
+            class="w-full object-cover transition duration-500 group-hover:scale-105" /></figure>
+      </div>
+    </section>
+
+    <section id="products" class="section-reveal py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-[36px] bg-gradient-to-br from-white to-champagne p-6 shadow-luxe sm:p-8 lg:p-10">
+          <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+            <div class="overflow-hidden rounded-[30px]">
+              <img
+                src="lucid-origin_A_modern_beauty_salon_promotional_banner_image_showcasing_professional_salon_too-0.jpg"
+                alt="Beauty tools and products display" class="h-full w-full object-cover" />
+            </div>
+            <div>
+              <span
+                class="rounded-full bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-rosewood">Tools
+                &amp; Products</span>
+              <h2 class="mt-5 font-display text-4xl text-ink sm:text-5xl">Professional beauty inventory presented with a
+                clean, boutique feel.</h2>
+              <p class="mt-5 max-w-2xl text-sm leading-7 text-ink/70">We use curated tools, premium formulas, and
+                skin-conscious products that support both results and comfort. Everything is selected to uphold a
+                polished salon-standard finish.</p>
+              <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                <div class="rounded-[26px] bg-white p-5 shadow-md">
+                  <p class="text-xs uppercase tracking-[0.3em] text-rosewood">Skin Care</p>
+                  <h3 class="mt-3 font-display text-2xl text-ink">Glow Renewal Set</h3>
+                  <p class="mt-2 text-sm text-ink/70">Cleansers, serums, masks, and hydration boosters for luminous skin
+                    prep.</p>
+                </div>
+                <div class="rounded-[26px] bg-white p-5 shadow-md">
+                  <p class="text-xs uppercase tracking-[0.3em] text-rosewood">Makeup Kit</p>
+                  <h3 class="mt-3 font-display text-2xl text-ink">Artistry Essentials</h3>
+                  <p class="mt-2 text-sm text-ink/70">Complexion, eye, lip, and finishing products chosen for elegance
+                    and wear.</p>
+                </div>
+                <div class="rounded-[26px] bg-white p-5 shadow-md">
+                  <p class="text-xs uppercase tracking-[0.3em] text-rosewood">Hair Care</p>
+                  <h3 class="mt-3 font-display text-2xl text-ink">Styling &amp; Repair</h3>
+                  <p class="mt-2 text-sm text-ink/70">Heat-protective tools and nourishing treatments for smooth, glossy
+                    results.</p>
+                </div>
+                <div class="rounded-[26px] bg-white p-5 shadow-md">
+                  <p class="text-xs uppercase tracking-[0.3em] text-rosewood">Sanitation</p>
+                  <h3 class="mt-3 font-display text-2xl text-ink">Clean Beauty Protocol</h3>
+                  <p class="mt-2 text-sm text-ink/70">Sterilized instruments, sealed disposables, and hygienic setup for
+                    every booking.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking" class="section-reveal relative overflow-hidden py-20">
+      <div class="absolute inset-0"
+        style="background-image: linear-gradient(rgba(47, 39, 36, 0.64), rgba(47, 39, 36, 0.64)), url('lucid-origin_A_wide-angle_modern_beauty_salon_interior_captured_as_a_premium_website_hero_ban-0 (1).jpg'); background-size: cover; background-position: center;">
+      </div>
+      <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div class="text-white">
+            <span
+              class="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-white">Reserve
+              Your Experience</span>
+            <h2 class="mt-5 font-display text-4xl sm:text-5xl">Book a private luxury beauty session with Marina Salon.
+            </h2>
+            <p class="mt-5 max-w-xl text-sm leading-8 text-white/80">Share your preferred service and we’ll help shape
+              the perfect appointment for your schedule, event, or self-care day.</p>
+          </div>
+          <div class="glass rounded-[34px] p-6 shadow-luxe sm:p-8">
+            <form id="bookingForm" class="grid gap-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-ink">Full Name</span>
+                  <input
+                    class="w-full rounded-2xl border border-white/50 bg-white/80 px-4 py-3 text-sm text-ink outline-none transition focus:border-gold"
+                    type="text" name="name" placeholder="Your name" required />
+                </label>
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-ink">Phone Number</span>
+                  <input
+                    class="w-full rounded-2xl border border-white/50 bg-white/80 px-4 py-3 text-sm text-ink outline-none transition focus:border-gold"
+                    type="tel" name="phone" placeholder="+92 300 0000000" required />
+                </label>
+              </div>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-ink">Select Service</span>
+                <select
+                  class="w-full rounded-2xl border border-white/50 bg-white/80 px-4 py-3 text-sm text-ink outline-none transition focus:border-gold"
+                  name="service" required>
+                  <option value="">Choose a service</option>
+                  <option>Facial Treatment</option>
+                  <option>Bridal Makeup</option>
+                  <option>Hair Styling</option>
+                  <option>Massage & Spa</option>
+                  <option>Nail & Grooming</option>
+                  <option>Party Glam</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-ink">Message</span>
+                <textarea
+                  class="min-h-[140px] w-full rounded-2xl border border-white/50 bg-white/80 px-4 py-3 text-sm text-ink outline-none transition focus:border-gold"
+                  name="message" placeholder="Tell us about your booking, location, or preferred date."></textarea>
+              </label>
+              <button id="bookingSubmitButton" type="submit"
+                class="rounded-full bg-ink px-6 py-4 text-sm font-semibold text-white transition hover:bg-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-70">Book
+                Now</button>
+              <p id="bookingFeedback" aria-live="polite" class="hidden text-sm font-medium"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section-reveal mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <span
+            class="rounded-full bg-champagne px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.35em] text-rosewood">Client
+            Love</span>
+          <h2 class="mt-5 font-display text-4xl text-ink sm:text-5xl">A premium experience that keeps guests coming
+            back.</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="prevTestimonial"
+            class="rounded-full border border-rosewood/15 bg-white px-4 py-3 text-sm text-ink shadow-sm transition hover:border-gold hover:text-gold">Prev</button>
+          <button id="nextTestimonial"
+            class="rounded-full border border-rosewood/15 bg-white px-4 py-3 text-sm text-ink shadow-sm transition hover:border-gold hover:text-gold">Next</button>
+        </div>
+      </div>
+      <div class="mt-10 overflow-hidden rounded-[34px] bg-white p-4 shadow-luxe sm:p-6">
+        <div id="testimonialTrack" class="testimonial-track flex">
+          <article class="min-w-full rounded-[28px] bg-gradient-to-br from-white to-blush/60 p-6 sm:p-8">
+            <div class="text-gold">★★★★★</div>
+            <p class="mt-4 max-w-3xl font-display text-3xl leading-tight text-ink">“Everything felt immaculate and
+              deeply relaxing. The facial and hair styling were both done with such care that the entire appointment
+              felt like a boutique spa escape.”</p>
+            <p class="mt-6 text-sm font-semibold text-ink">Ayesha R.</p>
+            <p class="text-sm text-ink/60">Bridal Client</p>
+          </article>
+          <article class="min-w-full rounded-[28px] bg-gradient-to-br from-white to-champagne p-6 sm:p-8">
+            <div class="text-gold">★★★★★</div>
+            <p class="mt-4 max-w-3xl font-display text-3xl leading-tight text-ink">“The at-home setup was beautifully
+              organized, the products looked premium, and the results lasted all evening. Marina Salon truly feels like
+              a luxury brand.”</p>
+            <p class="mt-6 text-sm font-semibold text-ink">Sara M.</p>
+            <p class="text-sm text-ink/60">Party Glam Booking</p>
+          </article>
+          <article class="min-w-full rounded-[28px] bg-gradient-to-br from-white to-sand/40 p-6 sm:p-8">
+            <div class="text-gold">★★★★★</div>
+            <p class="mt-4 max-w-3xl font-display text-3xl leading-tight text-ink">“From the warm communication to the
+              spotless tools and serene atmosphere, every detail felt intentional. I would book again for both salon and
+              home services.”</p>
+            <p class="mt-6 text-sm font-semibold text-ink">Hina K.</p>
+            <p class="text-sm text-ink/60">Facial & Spa Guest</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-rosewood/10 bg-[#fff9f6]">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr_0.9fr] lg:px-8">
+      <div>
+        <a href="#top" class="inline-flex items-center gap-3">
+          <span
+            class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-blush to-champagne font-display text-2xl font-bold text-gold shadow-md">M</span>
+          <div>
+            <p class="font-display text-2xl font-semibold leading-none text-ink">Marina Salon</p>
+            <p class="text-[11px] uppercase tracking-[0.35em] text-rosewood/80">Luxury Beauty</p>
+          </div>
+        </a>
+        <p class="mt-5 max-w-md text-sm leading-7 text-ink/70">Marina Salon delivers elevated beauty rituals with expert
+          care, premium products, and a refined atmosphere that feels indulgent from start to finish.</p>
+      </div>
+      <div>
+        <h3 class="font-display text-2xl text-ink">Contact</h3>
+        <ul class="mt-5 space-y-3 text-sm text-ink/70">
+          <li>Phone: +92 300 1234567</li>
+          <li>Email: hello@marinasalon.com</li>
+          <li>Address: Marina Studio, Clifton Beauty Avenue, Karachi</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-display text-2xl text-ink">Follow</h3>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="#" aria-label="Instagram"
+            class="rounded-full border border-rosewood/10 bg-white px-4 py-3 text-sm text-ink shadow-sm transition hover:border-gold hover:text-gold">Instagram</a>
+          <a href="#" aria-label="Facebook"
+            class="rounded-full border border-rosewood/10 bg-white px-4 py-3 text-sm text-ink shadow-sm transition hover:border-gold hover:text-gold">Facebook</a>
+          <a href="#" aria-label="TikTok"
+            class="rounded-full border border-rosewood/10 bg-white px-4 py-3 text-sm text-ink shadow-sm transition hover:border-gold hover:text-gold">TikTok</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/923001234567" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
+    class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-3 rounded-full bg-[#25D366] px-5 py-4 text-sm font-semibold text-white shadow-luxe transition hover:-translate-y-1">
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        d="M20.52 3.48A11.78 11.78 0 0 0 12.1 0C5.52 0 .18 5.34.18 11.92c0 2.1.55 4.15 1.6 5.97L0 24l6.28-1.65a11.84 11.84 0 0 0 5.82 1.48h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.5-8.44ZM12.1 21.8h-.01a9.83 9.83 0 0 1-5-1.37l-.36-.21-3.72.98.99-3.62-.23-.37a9.85 9.85 0 0 1-1.52-5.3c0-5.43 4.42-9.85 9.86-9.85 2.63 0 5.1 1.02 6.96 2.89a9.8 9.8 0 0 1 2.9 6.96c0 5.43-4.42 9.85-9.87 9.85Zm5.4-7.38c-.29-.15-1.73-.85-2-.95-.27-.1-.47-.15-.67.15-.2.29-.77.95-.94 1.15-.17.2-.35.22-.64.07-.29-.15-1.23-.45-2.34-1.44-.86-.77-1.44-1.72-1.61-2.01-.17-.29-.02-.45.13-.6.13-.13.29-.35.44-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51-.17 0-.37-.01-.57-.01-.2 0-.52.08-.79.38-.27.29-1.04 1.02-1.04 2.49s1.07 2.88 1.22 3.08c.15.2 2.11 3.22 5.1 4.51.71.31 1.26.49 1.69.63.71.22 1.35.19 1.85.12.56-.08 1.73-.71 1.97-1.4.24-.69.24-1.27.17-1.4-.07-.12-.27-.2-.56-.35Z" />
+    </svg>
+    WhatsApp
+  </a>
+
+  <script>
+    const menuButton = document.getElementById("menuButton");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const mobileLinks = mobileMenu.querySelectorAll("a");
+    menuButton.addEventListener("click", () => {
+      const isOpen = !mobileMenu.classList.contains("hidden");
+      mobileMenu.classList.toggle("hidden");
+      menuButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+    mobileLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+    const revealItems = document.querySelectorAll(".section-reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealItems.forEach((item) => {
+      if (!item.classList.contains("is-visible")) observer.observe(item);
+    });
+    const testimonialTrack = document.getElementById("testimonialTrack");
+    const prevTestimonial = document.getElementById("prevTestimonial");
+    const nextTestimonial = document.getElementById("nextTestimonial");
+    const totalSlides = testimonialTrack.children.length;
+    let testimonialIndex = 0;
+    function updateTestimonial() {
+      testimonialTrack.style.transform = `translateX(-${testimonialIndex * 100}%)`;
+    }
+    function showNextTestimonial() {
+      testimonialIndex = (testimonialIndex + 1) % totalSlides;
+      updateTestimonial();
+    }
+    function showPrevTestimonial() {
+      testimonialIndex = (testimonialIndex - 1 + totalSlides) % totalSlides;
+      updateTestimonial();
+    }
+    nextTestimonial.addEventListener("click", showNextTestimonial);
+    prevTestimonial.addEventListener("click", showPrevTestimonial);
+    setInterval(showNextTestimonial, 5000);
+    const bookingForm = document.getElementById("bookingForm");
+    const bookingFeedback = document.getElementById("bookingFeedback");
+    const bookingSubmitButton = document.getElementById("bookingSubmitButton");
+    const SUPABASE_URL = "https://gabeetobprghrvqkeqip.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_I4LElc1J2X-cF6x40RtNVg_lyOuhFxZ";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    function setBookingFeedback(message, type) {
+      bookingFeedback.textContent = message;
+      bookingFeedback.classList.remove("hidden", "text-emerald-700", "text-red-700");
+      bookingFeedback.classList.add(type === "error" ? "text-red-700" : "text-emerald-700");
+    }
+
+    bookingForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        name: bookingForm.elements.name.value.trim(),
+        phone: bookingForm.elements.phone.value.trim(),
+        service: bookingForm.elements.service.value.trim(),
+        message: bookingForm.elements.message.value.trim()
+      };
+
+      if (!payload.name || !payload.phone || !payload.service) {
+        setBookingFeedback("Please complete your name, phone number, and service before booking.", "error");
+        return;
+      }
+
+      bookingSubmitButton.disabled = true;
+      bookingSubmitButton.textContent = "Submitting...";
+      setBookingFeedback("Saving your booking request...", "success");
+
+      try {
+        const { error } = await supabaseClient
+          .from("bookings")
+          .insert([payload]);
+
+        if (error) {
+          throw new Error(error.message || "Unable to save your booking right now.");
+        }
+
+        setBookingFeedback(`Thank you, ${payload.name}. Your ${payload.service} booking request has been received successfully.`, "success");
+        bookingForm.reset();
+      } catch (error) {
+        setBookingFeedback(error.message || "Something went wrong while sending your booking. Please try again.", "error");
+      } finally {
+        bookingSubmitButton.disabled = false;
+        bookingSubmitButton.textContent = "Book Now";
+      }
+    });
+  </script>
+</body>
+
+</html>
